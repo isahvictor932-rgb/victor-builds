@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker — victor-builds</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --card2: #16213a; --text: #f1f5f9;
+    --muted: #94a3b8; --accent: #22c55e; --accent-dark: #16a34a;
+    --danger: #f87171; --border: #334155; --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh; padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { font-size: 1.9rem; letter-spacing: -0.02em; }
+  header p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; }
+  .stat .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat .value { font-size: 1.35rem; font-weight: 700; margin-top: 6px; word-break: break-word; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 1.05rem; margin-bottom: 14px; }
+  form { display: grid; grid-template-columns: 1fr 130px; gap: 10px; }
+  form .full { grid-column: 1 / -1; }
+  input, select {
+    width: 100%; padding: 11px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card2);
+    color: var(--text); font-size: 1rem; font-family: inherit;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    padding: 12px; border: none; border-radius: 10px; cursor: pointer;
+    font-size: 1rem; font-weight: 600; font-family: inherit;
+    background: var(--accent); color: #052e12; transition: background 0.15s;
+  }
+  button:hover { background: var(--accent-dark); color: #fff; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 90px; gap: 10px; align-items: center; margin-bottom: 10px; font-size: 0.9rem; }
+  .bar-track { background: var(--card2); border-radius: 999px; height: 12px; overflow: hidden; }
+  .bar-fill { background: var(--accent); height: 100%; border-radius: 999px; min-width: 2px; }
+  .bar-amt { text-align: right; color: var(--muted); }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar select { width: auto; flex: 1; min-width: 140px; }
+  .toolbar button { background: var(--card2); color: var(--text); border: 1px solid var(--border); padding: 11px 16px; }
+  .toolbar button:hover { background: var(--border); }
+  ul { list-style: none; }
+  li.expense {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 4px; border-bottom: 1px solid var(--border);
+  }
+  li.expense:last-child { border-bottom: none; }
+  .exp-main { flex: 1; min-width: 0; }
+  .exp-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .exp-meta { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+  .exp-amt { font-weight: 700; white-space: nowrap; }
+  .del {
+    background: none; border: none; color: var(--danger);
+    font-size: 1.1rem; padding: 6px 8px; cursor: pointer; line-height: 1;
+  }
+  .del:hover { background: none; color: #fca5a5; }
+  .empty { color: var(--muted); text-align: center; padding: 24px 8px; }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: 1fr; }
+    form { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 90px 1fr 80px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>💸 Expense Tracker</h1>
+    <p>Track your spending in naira — saved on this device, no account needed.</p>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="label">Today</div><div class="value" id="stat-today">₦0</div></div>
+    <div class="stat"><div class="label">This week</div><div class="value" id="stat-week">₦0</div></div>
+    <div class="stat"><div class="label">This month</div><div class="value" id="stat-month">₦0</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Add an expense</h2>
+    <form id="add-form">
+      <input id="name" type="text" placeholder="What did you spend on? e.g. Transport" maxlength="80" required>
+      <input id="amount" type="number" placeholder="₦ Amount" min="1" step="any" required>
+      <select id="category">
+        <option>Food</option>
+        <option>Transport</option>
+        <option>Airtime &amp; Data</option>
+        <option>Shopping</option>
+        <option>Bills</option>
+        <option>Health</option>
+        <option>Fun</option>
+        <option>Other</option>
+      </select>
+      <input id="date" type="date" required>
+      <button type="submit" class="full">Add expense</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Where the money went (this month)</h2>
+    <div id="breakdown"><p class="empty">No expenses yet this month.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Expenses</h2>
+    <div class="toolbar">
+      <select id="filter" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+      <button id="export" type="button">Export CSV</button>
+    </div>
+    <ul id="list"></ul>
+    <p class="empty" id="empty">Nothing here yet — add your first expense above.</p>
+  </section>
+
+  <footer>Built by Victor · <a href="../" style="color:var(--accent)">victor-builds</a></footer>
+</div>
+
+<script>
+  const STORAGE_KEY = "victor-expense-tracker-v1";
+  const naira = new Intl.NumberFormat("en-NG", {
+    style: "currency", currency: "NGN", maximumFractionDigits: 0
+  });
+
+  let expenses = load();
+
+  const els = {
+    form: document.getElementById("add-form"),
+    name: document.getElementById("name"),
+    amount: document.getElementById("amount"),
+    category: document.getElementById("category"),
+    date: document.getElementById("date"),
+    filter: document.getElementById("filter"),
+    list: document.getElementById("list"),
+    empty: document.getElementById("empty"),
+    breakdown: document.getElementById("breakdown"),
+    today: document.getElementById("stat-today"),
+    week: document.getElementById("stat-week"),
+    month: document.getElementById("stat-month"),
+    exportBtn: document.getElementById("export")
+  };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const data = raw ? JSON.parse(raw) : [];
+      return Array.isArray(data) ? data : [];
+    } catch { return []; }
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+  }
+
+  function todayISO() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  function sumWhere(predicate) {
+    return expenses.filter(predicate).reduce((total, e) => total + e.amount, 0);
+  }
+
+  function render() {
+    const today = todayISO();
+    const now = new Date(today + "T00:00:00");
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - ((now.getDay() + 6) % 7)); // Monday
+    const monthPrefix = today.slice(0, 7);
+
+    els.today.textContent = naira.format(sumWhere(e => e.date === today));
+    els.week.textContent = naira.format(sumWhere(e => new Date(e.date + "T00:00:00") >= weekStart));
+    els.month.textContent = naira.format(sumWhere(e => e.date.startsWith(monthPrefix)));
+
+    // Category breakdown for this month
+    const byCategory = {};
+    expenses
+      .filter(e => e.date.startsWith(monthPrefix))
+      .forEach(e => { byCategory[e.category] = (byCategory[e.category] || 0) + e.amount; });
+    const entries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) {
+      els.breakdown.innerHTML = '<p class="empty">No expenses yet this month.</p>';
+    } else {
+      const max = entries[0][1];
+      els.breakdown.innerHTML = entries.map(([cat, amt]) =>
+        '<div class="bar-row"><span>' + escapeHtml(cat) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(2, amt / max * 100) + '%"></div></div>' +
+        '<span class="bar-amt">' + naira.format(amt) + '</span></div>'
+      ).join("");
+    }
+
+    // Expense list (newest first), honoring the category filter
+    const filterValue = els.filter.value;
+    const visible = expenses
+      .filter(e => !filterValue || e.category === filterValue)
+      .slice()
+      .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+    els.list.innerHTML = visible.map(e =>
+      '<li class="expense"><div class="exp-main">' +
+      '<div class="exp-name">' + escapeHtml(e.name) + '</div>' +
+      '<div class="exp-meta">' + escapeHtml(e.category) + ' · ' + formatDate(e.date) + '</div></div>' +
+      '<span class="exp-amt">' + naira.format(e.amount) + '</span>' +
+      '<button class="del" data-id="' + e.id + '" title="Delete" aria-label="Delete ' + escapeHtml(e.name) + '">✕</button></li>'
+    ).join("");
+    els.empty.style.display = visible.length ? "none" : "block";
+    els.empty.textContent = expenses.length
+      ? "No expenses in this category yet."
+      : "Nothing here yet — add your first expense above.";
+  }
+
+  function formatDate(iso) {
+    return new Date(iso + "T00:00:00").toLocaleDateString("en-NG", {
+      weekday: "short", day: "numeric", month: "short", year: "numeric"
+    });
+  }
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  els.form.addEventListener("submit", event => {
+    event.preventDefault();
+    const amount = Number(els.amount.value);
+    if (!els.name.value.trim() || !(amount > 0) || !els.date.value) return;
+    expenses.push({
+      id: Date.now(),
+      name: els.name.value.trim(),
+      amount: amount,
+      category: els.category.value,
+      date: els.date.value
+    });
+    save();
+    render();
+    els.form.reset();
+    els.date.value = todayISO();
+    els.name.focus();
+  });
+
+  els.list.addEventListener("click", event => {
+    const button = event.target.closest(".del");
+    if (!button) return;
+    expenses = expenses.filter(e => e.id !== Number(button.dataset.id));
+    save();
+    render();
+  });
+
+  els.filter.addEventListener("change", render);
+
+  els.exportBtn.addEventListener("click", () => {
+    if (!expenses.length) return;
+    const rows = [["Date", "Name", "Category", "Amount (NGN)"]]
+      .concat(expenses.slice().sort((a, b) => a.date.localeCompare(b.date))
+        .map(e => [e.date, e.name, e.category, e.amount]));
+    const csv = rows.map(r => r.map(cell =>
+      '"' + String(cell).replace(/"/g, '""') + '"').join(",")).join("\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = "expenses.csv";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+
+  // Populate the filter from the category list, then first render
+  [...els.category.options].forEach(option => {
+    const item = document.createElement("option");
+    item.value = option.value;
+    item.textContent = option.textContent;
+    els.filter.appendChild(item);
+  });
+  els.date.value = todayISO();
+  render();
+</script>
+</body>
+</html>

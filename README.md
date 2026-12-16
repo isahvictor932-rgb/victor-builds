@@ -12,7 +12,7 @@ it, and what I learned building it.
 
 | Project | What it is | Status |
 | --- | --- | --- |
-| _First project coming soon_ | — | In progress |
+| [Expense Tracker](expense-tracker/) | Track spending in naira with daily, weekly, and monthly totals | Live |
 
 ## Currently exploring
 
