@@ -1,3 +1,5 @@
+![victor-builds holiday banner](assets/holiday-banner.webp)
+
 # victor-builds
 
 Victor's public projects, experiments, and ideas in progress.
