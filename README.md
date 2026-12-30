@@ -1,4 +1,4 @@
-![victor-builds holiday banner](assets/holiday-banner.webp)
+![victor-builds New Year banner](assets/new-year-banner.webp)
 
 # victor-builds
 
